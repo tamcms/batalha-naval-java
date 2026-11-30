@@ -10,16 +10,12 @@ public class Funcionalidades {
     static final String[] NOMES = {"agua", "submarino", "destroier", "cruzador", "encouracado", "portaAvioes"};
     static final int PONTOS_ACERTO = 10;
     static final int BONUS_AFUNDAR = 30;
-    static final int PENALIDADE_BOMBA = 20;
 
     int tamanho;
     int tiros;
-    int qtdBombas;
-
     int[] frota;
 
     boolean[][] navios;
-    boolean[][] bombas;
     boolean[][] atirado;
     int[][] tamanhoNavio;
     int[][] idNavio;
@@ -41,14 +37,10 @@ public class Funcionalidades {
         if (dificil) {
             tamanho = DIFICIL;
             tiros = 40;
-            qtdBombas = 5;
-
             frota = new int[]{0, 6, 2, 2, 2, 1}; /*Define a qtd de cada navio*/
         } else {
             tamanho = FACIL;
             tiros = 30;
-            qtdBombas = 3;
-
             frota = new int[]{0, 4, 2, 1, 1, 1};
         }
 
@@ -59,7 +51,6 @@ public class Funcionalidades {
         }
 
         navios = new boolean[tamanho][tamanho];
-        bombas = new boolean[tamanho][tamanho];
         atirado = new boolean[tamanho][tamanho];
         tamanhoNavio = new int[tamanho][tamanho];
         idNavio = new int[tamanho][tamanho];
@@ -133,32 +124,8 @@ public class Funcionalidades {
         return false;
     }
 
-    /*Posiocnar bombas*/
-    public boolean posicionarBombas(){
-        int posicionadas = 0;
-        int tentativas = 0;
-         while(posicionadas < qtdBombas && tentativas < 2000){
-             int linha = random.nextInt(tamanho);
-             int coluna = random.nextInt(tamanho);
-             tentativas++;
-
-             /*Verifica se a posição está livre*/
-             if(!navios[linha][coluna] && !bombas[linha][coluna]){
-                 bombas[linha][coluna]  =true;
-                 posicionadas++;
-             }
-         }
-         return posicionadas == qtdBombas;
-    }
-
     public boolean iniciarMatriz(){
-        if(!posicionarNavios()){
-            return false;
-        }
-        if(!posicionarBombas()){
-            return false;
-        }
-        return true;
+        return posicionarNavios();
     }
     /*Tiros*/
     public ResultadoTiro atirar(int linha,int coluna) {
@@ -173,14 +140,6 @@ public class Funcionalidades {
         }
         atirado[linha][coluna] = true;
         tirosUsados++;
-
-        if(bombas[linha][coluna]){
-            bombas[linha][coluna] = false;
-            pontos -= PENALIDADE_BOMBA;
-            tirosUsados++;
-            fimDoJogo();
-            return ResultadoTiro.BOMBA;
-        }
 
         if (navios[linha][coluna]) {
             acertos++;
@@ -203,11 +162,31 @@ public class Funcionalidades {
             perdeu = true;
         }
     }
+    public int obterTamanhoNavio(int linha, int coluna) {
+        return tamanhoNavio[linha][coluna];
+    }
 
     public boolean vitoria(){
         return venceu;
     }
     public boolean derrota(){
         return perdeu;
+    }
+
+    // Informações do painel
+    public int obterTirosRestantes() {
+        return tiros - tirosUsados;
+    }
+    public int obterPontuacao() {
+        return pontos;
+    }
+    public int obterAcertos() {
+        return acertos;
+    }
+    public int obterNaviosAfundados() {
+        return afundados;
+    }
+    public int obterTotalNavios() {
+        return totNavios;
     }
 }
