@@ -14,29 +14,25 @@ public class Interface extends JFrame{
     JLabel labelTiros;
     JLabel labelPontos;
     JLabel labelAcertos;
-    JLabel labelAfundados;
-
 
     JButton[][] casas;
     ImageIcon imgAgua;
-    ImageIcon imgAcerto;
-    ImageIcon imgAfundado;
     ImageIcon imgSubmarino;
     ImageIcon imgDestroier;
     ImageIcon imgCruzador;
     ImageIcon imgEncouracado;
     ImageIcon imgPortaAvioes;
+    ImageIcon imgFrota;
 
     public Interface(Funcionalidades partida) {
         this.partida = partida;
         imgAgua = carregarImagem("/imagens/agua.png");
-        imgAcerto = carregarImagem("/imagens/explosao.png");
-        imgAfundado = carregarImagem("/imagens/navio-naufragando.png");
         imgSubmarino = carregarImagem("/imagens/submarino.png");
         imgDestroier = carregarImagem("/imagens/destroier.png");
         imgCruzador = carregarImagem("/imagens/cruzador.png");
         imgEncouracado = carregarImagem("/imagens/encouracado.png");
         imgPortaAvioes = carregarImagem("/imagens/portaAvioes.png");
+        imgFrota = new ImageIcon(getClass().getResource("/imagens/frota.png"));
 
         setTitle("BATALHA NAVAL");
         setSize(900, 600);
@@ -56,12 +52,10 @@ public class Interface extends JFrame{
         labelTiros = new JLabel();
         labelPontos = new JLabel();
         labelAcertos = new JLabel();
-        labelAfundados = new JLabel();
 
         painelInformacoes.add(labelTiros);
         painelInformacoes.add(labelPontos);
         painelInformacoes.add(labelAcertos);
-        painelInformacoes.add(labelAfundados);
 
         painelInformacoes.setOpaque(false);
         painelMatriz.setOpaque(false);
@@ -71,22 +65,36 @@ public class Interface extends JFrame{
         labelTiros.setForeground(Color.WHITE);
         labelPontos.setForeground(Color.WHITE);
         labelAcertos.setForeground(Color.WHITE);
-        labelAfundados.setForeground(Color.WHITE);
         Font fonte = new Font("Arial", Font.BOLD, 15);
         labelTiros.setFont(fonte);
         labelPontos.setFont(fonte);
         labelAcertos.setFont(fonte);
-        labelAfundados.setFont(fonte);
 
         labelTiros.setHorizontalAlignment(SwingConstants.CENTER);
         labelPontos.setHorizontalAlignment(SwingConstants.CENTER);
         labelAcertos.setHorizontalAlignment(SwingConstants.CENTER);
-        labelAfundados.setHorizontalAlignment(SwingConstants.CENTER);
 
-        painelCentral.add(painelMatriz);
+        JLabel labelFrota = new JLabel();
+        Image imagem = imgFrota.getImage().getScaledInstance(350, 300, Image.SCALE_SMOOTH);
+        labelFrota.setIcon(new ImageIcon(imagem));
+        JPanel painelFrota = new JPanel();
+        painelFrota.setOpaque(false);
+        painelFrota.add(labelFrota);
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridy = 0;
+        gbc.insets = new Insets(5, 10, 5, 10);
+        gbc.anchor = GridBagConstraints.CENTER;
+
+        gbc.gridx = 0;
+        painelCentral.add(painelMatriz, gbc);
+
+        gbc.gridx = 1;
+        painelCentral.add(painelFrota, gbc);
         painelPrincipal.add(painelInformacoes, BorderLayout.NORTH);
         painelPrincipal.add(painelCentral, BorderLayout.CENTER);
         painelPrincipal.add(painelInferior, BorderLayout.SOUTH);
+
 
         add(painelPrincipal);
         criarMatriz(partida.tamanho);
@@ -98,7 +106,6 @@ public class Interface extends JFrame{
         labelTiros.setText("Tiros: " + partida.obterTirosRestantes());
         labelPontos.setText("Pontos: " + partida.obterPontuacao());
         labelAcertos.setText("Acertos: " + partida.obterAcertos());
-        labelAfundados.setText("Navios: " + partida.obterNaviosAfundados() + "/" + partida.obterTotalNavios());
     }
 
     public ImageIcon carregarImagem(String caminho) {
@@ -133,6 +140,9 @@ public class Interface extends JFrame{
                 final int l = linha;
                 final int c  = coluna;
                 casa.addActionListener(e -> {
+                    if (partida.vitoria() || partida.derrota()) {
+                        return;
+                    }
                     if (casa.getClientProperty("jogada") != null) {
                         return;
                     }
@@ -170,24 +180,16 @@ public class Interface extends JFrame{
                 casa.setIcon(imagemNavio(tamanhoNavio));
                 break;
 
-            case AFUNDADO:
-                casa.setIcon(imgAfundado);
-                break;
-
             case INVALIDO:
                 return;
         }
         switch (resultado) {
             case AGUA:
-                casa.setText("<html><b>ÁGUA</b></html>");
+                casa.setText("<html>ÁGUA<</html>");
                 break;
 
             case ACERTO:
-                casa.setText("<html><b>ACERTOU!</b></html>");
-                break;
-
-            case AFUNDADO:
-                casa.setText("<html><b>AFUNDOU!</b></html>");
+                casa.setText("<html>ACERTOU!</html>");
                 break;
 
             case INVALIDO:
@@ -203,7 +205,7 @@ public class Interface extends JFrame{
         casa.setFocusable(false);
         casa.revalidate();
         casa.repaint();
-        Timer temporizador = new Timer(1000, e -> {
+        Timer temporizador = new Timer(1200, e -> {
             casa.setText("");
         });
         temporizador.setRepeats(false);

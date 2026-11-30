@@ -9,7 +9,6 @@ public class Funcionalidades {
 
     static final String[] NOMES = {"agua", "submarino", "destroier", "cruzador", "encouracado", "portaAvioes"};
     static final int PONTOS_ACERTO = 10;
-    static final int BONUS_AFUNDAR = 30;
 
     int tamanho;
     int tiros;
@@ -18,15 +17,12 @@ public class Funcionalidades {
     boolean[][] navios;
     boolean[][] atirado;
     int[][] tamanhoNavio;
-    int[][] idNavio;
-    int[] acertosNavio;
-    int proximoId = 1;
 
-    int totNavios;
+
     int totPartes;
     int tirosUsados;
     int acertos;
-    int afundados;
+
     int pontos;
     boolean venceu = false;
     boolean perdeu = false;
@@ -46,22 +42,20 @@ public class Funcionalidades {
 
         /*Cálculo das qtds de navios e suas partes*/
         for (int i = 1; i < frota.length; i++) {
-            totNavios += frota[i];
             totPartes += frota[i] * i;
         }
 
         navios = new boolean[tamanho][tamanho];
         atirado = new boolean[tamanho][tamanho];
         tamanhoNavio = new int[tamanho][tamanho];
-        idNavio = new int[tamanho][tamanho];
-        acertosNavio = new int[totNavios + 1];
+
     }
 
     /*Define a posição dos navios*/
-    public boolean posicionarNavios() {
-        for (int i = 1; i < frota.length; i++) {
-            for (int j = 0; j < frota[i]; j++) {
-                if (!posicionarNavio(i)) {
+    public boolean posicionarNavios(){
+        for(int i = frota.length - 1; i >= 1; i--){
+            for(int j = 0; j < frota[i]; j++){
+                if(!posicionarNavio(i)){
                     return false;
                 }
             }
@@ -71,7 +65,7 @@ public class Funcionalidades {
 
     private boolean posicionarNavio(int comprimento) {
         int tentativas = 0;
-        while (tentativas < 2000) {
+        while (tentativas < 3000) {
             int linha = random.nextInt(tamanho);
             int coluna = random.nextInt(tamanho);
             boolean horizontal = random.nextBoolean();
@@ -102,27 +96,14 @@ public class Funcionalidades {
                     int c = coluna + (horizontal ? parte : 0);
                     navios[l][c] = true;
                     tamanhoNavio[l][c] = comprimento;
-                    idNavio[l][c] = proximoId;
+
                 }
-                proximoId++;
                 return true;
             }
         }
         return false;
     }
 
-    /*Identificar o navio q afundou*/
-    private boolean verificarAfundamento(int linha, int coluna){
-        int id = idNavio[linha][coluna];
-        acertosNavio[id]++;
-
-        if(acertosNavio[id] == tamanhoNavio[linha][coluna]){
-            afundados++;
-            pontos += BONUS_AFUNDAR;
-            return true;
-        }
-        return false;
-    }
 
     public boolean iniciarMatriz(){
         return posicionarNavios();
@@ -144,11 +125,7 @@ public class Funcionalidades {
         if (navios[linha][coluna]) {
             acertos++;
             pontos += PONTOS_ACERTO;
-           if( verificarAfundamento(linha, coluna)){
-               fimDoJogo();
-               return ResultadoTiro.AFUNDADO;
-           }
-           fimDoJogo();
+            fimDoJogo();
            return ResultadoTiro.ACERTO;
         }
         fimDoJogo();
@@ -156,16 +133,17 @@ public class Funcionalidades {
     }
 
     private void fimDoJogo(){
-        if(afundados == totNavios){
+        if(acertos == totPartes){
             venceu = true;
-        }else if(tirosUsados >=tiros){
+        }else if(tirosUsados >= tiros){
             perdeu = true;
         }
     }
+
     public int obterTamanhoNavio(int linha, int coluna) {
         return tamanhoNavio[linha][coluna];
     }
-
+    public int obterTotalPartes() { return totPartes; }
     public boolean vitoria(){
         return venceu;
     }
@@ -183,10 +161,5 @@ public class Funcionalidades {
     public int obterAcertos() {
         return acertos;
     }
-    public int obterNaviosAfundados() {
-        return afundados;
-    }
-    public int obterTotalNavios() {
-        return totNavios;
-    }
+
 }
