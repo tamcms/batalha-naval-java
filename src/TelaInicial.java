@@ -150,16 +150,16 @@ public class TelaInicial extends JFrame{
         dialog.setLayout(new BorderLayout());
         dialog.getContentPane().setBackground(new Color(8, 25, 48));
 
-
         JLabel titulo = new JLabel("ESCOLHA A DIFICULDADE", SwingConstants.CENTER);
         titulo.setFont(new Font("Arial", Font.BOLD, 20));
         titulo.setForeground(Color.WHITE);
         titulo.setFont(new Font("Arial", Font.BOLD, 22));
         titulo.setBorder(BorderFactory.createEmptyBorder(25, 10, 25, 10));
 
-        JButton facil = new JButton("<html><center>FÁCIL</center></html>");
-        JButton dificil = new JButton("<html><center>DIFÍCIL</center></html>");
-        JButton voltar = new JButton("VOLTAR");
+        JButton facil = criarBotao("FÁCIL",new Color(37, 99, 166),new Color(59, 130, 210));
+        JButton dificil = criarBotao("DIFÍCIL",new Color(37, 99, 166),new Color(59, 130, 210));
+        JButton voltar = criarBotao("VOLTAR",new Color(24, 59, 92),new Color(45, 85, 125));
+
         Font fonteBotoes = new Font("Arial", Font.BOLD, 18);
         facil.setFont(fonteBotoes);
         dificil.setFont(fonteBotoes);
@@ -170,10 +170,14 @@ public class TelaInicial extends JFrame{
         facil.setFocusPainted(false);
         dificil.setFocusPainted(false);
 
-        JPanel painelBotoes = new JPanel(new GridLayout(1, 2, 15, 15));
+        JPanel painelBotoes = new JPanel(new GridLayout(2, 1, 10, 10));
         painelBotoes.add(facil);
         painelBotoes.add(dificil);
 
+        facil.setPreferredSize(new Dimension(130, 40));
+        dificil.setPreferredSize(new Dimension(130, 40));
+        voltar.setPreferredSize(new Dimension(100, 35));
+        painelBotoes.setLayout(new GridLayout(1, 2, 15, 15));
 
         JPanel painelInferior = new JPanel();
         painelInferior.add(voltar);
@@ -208,7 +212,7 @@ public class TelaInicial extends JFrame{
 
         Funcionalidades partida = new Funcionalidades(dificil);
 
-        if (partida.iniciarMatriz()) {
+        if (partida.iniciarMatriz()){
             dialog.dispose();
             dispose();
             new Interface(partida);
@@ -219,6 +223,31 @@ public class TelaInicial extends JFrame{
             );
         }
     }
+    public JButton criarBotao(String texto, Color cor, Color corHover) {
 
+        JButton botao = new JButton(texto);
+        botao.setFont(new Font("Arial", Font.BOLD, 14));
+        botao.setForeground(Color.WHITE);
+        botao.setBackground(cor);
+
+        botao.setFocusPainted(false);
+        botao.setBorderPainted(false);
+        botao.setOpaque(true);
+
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botao.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
+        botao.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                botao.setBackground(corHover);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                botao.setBackground(cor);
+            }
+        });
+
+        return botao;
+    }
 
 }

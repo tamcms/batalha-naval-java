@@ -156,10 +156,11 @@ public class Interface extends JFrame{
 
                     if (partida.vitoria()) {
                         desativarMatriz();
-                        JOptionPane.showMessageDialog(this, "Parabéns! Você venceu!");
+                        mostrarResultado(true);
+
                     } else if (partida.derrota()) {
                         desativarMatriz();
-                        JOptionPane.showMessageDialog(this, "Fim de jogo! Você perdeu!");
+                        mostrarResultado(false);
                     }
                 });
                 painelMatriz.add(casa);
@@ -235,5 +236,94 @@ public class Interface extends JFrame{
                 casas[linha][coluna].setEnabled(false);
             }
         }
+    }
+    public void mostrarResultado(boolean venceu) {
+
+        JDialog dialog = new JDialog(this, true);
+        dialog.setUndecorated(true);
+        dialog.setSize(380, 250);
+        dialog.setLocationRelativeTo(this);
+        dialog.setLayout(new BorderLayout());
+
+        JPanel painel = new JPanel(new BorderLayout(10, 20));
+        painel.setBackground(new Color(16, 43, 70));
+        painel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(55, 120, 180), 2),
+                BorderFactory.createEmptyBorder(25, 25, 25, 25)
+        ));
+
+        JLabel titulo = new JLabel(venceu ? "VOCÊ VENCEU!" : "VOCÊ PERDEU!",SwingConstants.CENTER);
+
+        titulo.setFont(new Font("Arial", Font.BOLD, 25));
+        titulo.setForeground(Color.WHITE);
+
+        JLabel mensagem = new JLabel(
+                venceu ? "Parabéns! Você encontrou todos os navios!" : "Não foi dessa vez! Tente novamente.",SwingConstants.CENTER);
+
+        mensagem.setFont(new Font("Arial", Font.PLAIN, 13));
+        mensagem.setForeground(new Color(200, 220, 240));
+
+        JPanel painelTexto = new JPanel(new GridLayout(2, 1, 5, 5));
+        painelTexto.setOpaque(false);
+        painelTexto.add(titulo);
+        painelTexto.add(mensagem);
+
+        JButton jogarNovamente = criarBotao("JOGAR NOVAMENTE",
+                new Color(37, 99, 166),
+                new Color(59, 130, 210));
+
+        JButton sair = criarBotao("SAIR",
+                new Color(24, 59, 92),
+                new Color(45, 85, 125));
+
+        JPanel painelBotoes = new JPanel(new GridLayout(2, 1, 10, 10));
+        painelBotoes.setOpaque(false);
+
+        painelBotoes.add(jogarNovamente);
+        painelBotoes.add(sair);
+
+        painel.add(painelTexto, BorderLayout.NORTH);
+        painel.add(painelBotoes, BorderLayout.CENTER);
+
+        jogarNovamente.addActionListener(e -> {
+            dialog.dispose();
+            dispose();
+            new TelaInicial();
+        });
+
+        sair.addActionListener(e -> {
+            dialog.dispose();
+            dispose();
+            System.exit(0);
+        });
+
+        dialog.add(painel);
+        dialog.setVisible(true);
+    }
+    public JButton criarBotao(String texto, Color cor, Color corHover) {
+
+        JButton botao = new JButton(texto);
+        botao.setFont(new Font("Arial", Font.BOLD, 14));
+        botao.setForeground(Color.WHITE);
+        botao.setBackground(cor);
+
+        botao.setFocusPainted(false);
+        botao.setBorderPainted(false);
+        botao.setOpaque(true);
+
+        botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        botao.setBorder(BorderFactory.createEmptyBorder(12, 15, 12, 15));
+        botao.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent e) {
+                botao.setBackground(corHover);
+            }
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent e) {
+                botao.setBackground(cor);
+            }
+
+        });
+        return botao;
     }
 }
